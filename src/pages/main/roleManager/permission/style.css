@@ -1,0 +1,66 @@
+.permissions_wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 70px;
+}
+
+.edit_content_box {
+  display: flex;
+  justify-content: space-between;
+}
+
+.edit_permissions_box {
+  width: 50%;
+}
+
+.edit_content_box hr {
+  margin: 20px;
+}
+
+.permission_item_box {
+  display: flex;
+  flex-direction: row;
+}
+
+.permission_item_box .delete_button {
+  background-color: rgb(243, 168, 168);
+}
+
+.delete_button span {
+  margin: 0;
+}
+
+.newKey_field_stack {
+  width: 100%;
+}
+
+.permission_group_card {
+  max-width: 500px;
+  width: 100%;
+}
+
+.permission_group_card .card_item {
+  display: flex;
+  /* gap: 20px; */
+  padding: 5px 10px;
+  margin: 10px 0;
+  justify-content: space-between;
+}
+
+.tag_area {
+  max-width: 70px;
+  padding: "5px";
+  border-radius: "5px";
+  text-align: center;
+}
+
+.tag_title {
+  border-radius: 3px;
+  color: #fff;
+  font-family: sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 6px 0;
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+}

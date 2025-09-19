@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.name }}
+    component: {{ .Values.name }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Values.name }}
+      component: {{ .Values.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.name }}
+        component: {{ .Values.name }}
+    spec:
+      containers:
+      - name: {{ .Values.name }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag}}"
+        env:
+        # - name: VITE_API_URL
+        #   valueFrom:
+        #     secretKeyRef:
+        #       name: fastticketadmin-secret
+        #       key: API_URL
+        # - name: VITE_MEDIA_URL
+        #   valueFrom:
+        #     secretKeyRef:
+        #       name: fastticketadmin-secret
+        #       key: VITE_MEDIA_URL
+                                                
+              {{- if .Values.volumeMounts }}
+        volumeMounts:
+          {{- toYaml .Values.volumeMounts | default "" | nindent 12 }}
+      {{- end }}
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+
+        resources:
+          requests:
+            memory: {{ .Values.resources.requests.memory }}
+            cpu: {{ .Values.resources.requests.cpu }}
+          limits:
+            memory: {{ .Values.resources.limits.memory }}
+            cpu: {{ .Values.resources.limits.cpu }}
+        ports:
+        - containerPort: 8080
+      # imagePullSecrets:
+      # - name: {{ .Values.imagePullSecrets }}
+    {{- if .Values.volumes }}
+      volumes:
+        {{- toYaml .Values.volumes | default "" | nindent 8 }}
+    {{- end }}

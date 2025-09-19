@@ -1,0 +1,17 @@
+FROM node:20 AS builder
+WORKDIR /app
+COPY package.json yarn.lock ./
+RUN yarn install 
+COPY . .
+ENV VITE_API_URL="https://apidev.fastticket.am/v1"
+ENV VITE_MEDIA_URL="https://apidev.fastticket.am/images"
+ENV VITE_SEATS_IO_SECRET_KEY="19a5146f-e6cf-44e5-ad8d-d267187ac018"
+ENV VITE_SEATS_IO_PUBLIC_KEY="695b8c41-fc80-430d-9fd6-731f217ab9b0"
+RUN yarn build
+
+FROM nginx:alpine
+WORKDIR /app
+EXPOSE 80
+COPY ./default.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist /app
+CMD ["nginx", "-g", "daemon off;"]

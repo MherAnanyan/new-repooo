@@ -1,0 +1,12 @@
+.wrapper_area {
+  margin-bottom: 50px;
+}
+
+.wrapper_area .wrapper_title {
+  font-weight: bold;
+  font-size: 20px;
+}
+
+.wrapper_area .wrapper_content {
+  border-radius: 10px;
+}

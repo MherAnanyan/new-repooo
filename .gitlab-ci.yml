@@ -1,0 +1,62 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  HELM_CHART_PATH: "deploy/chart/"
+  GCR_PATH: "europe-west1-docker.pkg.dev/fastticket-434409/fastticket"
+  GCR_DEV_PATH: "europe-west1-docker.pkg.dev/fastticket-434409/fastticketdev"
+
+before_script:
+  - echo $GKE_SA_KEY | base64 -d > ${CI_PROJECT_DIR}/gcloud-service-key.json
+  - gcloud auth activate-service-account --key-file=${CI_PROJECT_DIR}/gcloud-service-key.json
+  - gcloud auth configure-docker europe-west1-docker.pkg.dev
+  - gcloud config set project $GKE_PROJECT
+  - gcloud config set compute/zone $GKE_ZONE
+  - gcloud container clusters get-credentials $GKE_CLUSTER_NAME
+
+build_fastticketadmin:
+  stage: build
+  script:
+    - docker build -t $GCR_PATH/fastticketadmin:$CI_COMMIT_SHORT_SHA  -f Dockerfile $CI_PROJECT_DIR 
+    - docker push $GCR_PATH/fastticketadmin:$CI_COMMIT_SHORT_SHA
+    - docker system prune -f
+  tags:
+    - shared
+  only:
+   refs:
+    - main
+
+
+deploy_fastticketadmin:
+  stage: deploy
+  script:
+    - helm upgrade --install fastticketadmin $HELM_CHART_PATH --set image.tag=$CI_COMMIT_SHORT_SHA --values deploy/chart/values.yaml -n fastticketadmin
+  tags:
+    - shared
+  only:
+   refs:
+    - main
+
+build_fastticketadmindev:
+  stage: build
+  script:
+    - docker build -t $GCR_DEV_PATH/fastticketadmin:$CI_COMMIT_SHORT_SHA  -f Dockerfiledev $CI_PROJECT_DIR 
+    - docker push $GCR_DEV_PATH/fastticketadmin:$CI_COMMIT_SHORT_SHA
+    - docker system prune -f
+  tags:
+    - shared
+  only:
+   refs:
+    - dev
+
+
+deploy_fastticketadmindev:
+  stage: deploy
+  script:
+    - helm upgrade --install fastticketadmindev $HELM_CHART_PATH --set image.tag=$CI_COMMIT_SHORT_SHA --values deploy/chart/values-dev.yaml -n fastticketadmindev
+  tags:
+    - shared
+  only:
+   refs:
+    - dev
